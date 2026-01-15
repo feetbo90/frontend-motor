@@ -1,16 +1,17 @@
 <template>
   <div class="container">
-    <!--RATE -->
-    <div class="section-header">
-      <h2>Tingkat Produksi (Rata - rata)</h2>
-      <p>Analisis rata-rata pembiayaan, penjualan, markup, gaji, beban, dan laba/rugi</p>
-    </div>
     <MessageAlert
       type="warning"
       title="Perhatian!"
       message="Pastikan filter di menu sidebar yang Anda pilih sudah sesuai agar data yang ditampilkan akurat."
     />
 
+    <!--RATE -->
+    <div class="section-header">
+      <h2>Tingkat Produksi (Rata - rata)</h2>
+      <p>Analisis rata-rata pembiayaan, penjualan, markup, gaji, beban, dan laba/rugi</p>
+    </div>
+   
     <div v-if="loading" class="loading">Loading...</div>
     <div v-if="apiData.entityIds.length < 1" class="empty-container">
       <img src="/images/empty.png" alt="Empty State" width="400" height="400" />
@@ -484,9 +485,8 @@
                   <thead>
                     <tr>
                       <th>Bulan / Tahun</th>
-                      <th>Macet Lama</th>
-                      <th>Stock Kredit</th>
-                      <th>Leasing</th>
+                      <th>Kenaikan Macet</th>
+                      <th>Pembiayaan</th>
                       <th>Ratio Kemacetan / Pembiayaan</th>
                     </tr>
                   </thead>
@@ -501,9 +501,8 @@
                       :key="`${item.year}-${item.month}`"
                     >
                       <td>{{ item.month }}/{{ item.year }}</td>
-                      <td>{{ formatCurrency(Number(item.macet_lama)) }}</td>
-                      <td>{{ formatCurrency(Number(item.stock_kredit)) }}</td>
-                      <td>{{ formatCurrency(Number(item.leasing)) }}</td>
+                      <td>{{ formatCurrency(Number(item.cadangan_piutang)) }}</td>
+                      <td>{{ formatCurrency(Number(item.tambahan)) }}</td>
                       <td>{{ formatPercentage(Number(item.rasio_kemacetan_pembiayaan)) }}</td>
                     </tr>
                   </tbody>
