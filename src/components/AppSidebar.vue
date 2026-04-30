@@ -58,28 +58,30 @@
                 </p>
               </div>
 
-              <div class="filter-group">
-                <FormSelect
-                  id="cabang"
-                  label="Cabang"
-                  v-model="selectedCabang"
-                  placeholder="Pilih Cabang"
-                  :options="cabangOptions"
-                  :allowEmpty="true"
-                />
-              </div>
+              <template v-if="!hasRole('PUSAT') && !hasRole('UNIT')">
+                <div class="filter-group">
+                  <FormSelect
+                    id="cabang"
+                    label="Cabang"
+                    v-model="selectedCabang"
+                    placeholder="Pilih Cabang"
+                    :options="cabangOptions"
+                    :allowEmpty="true"
+                  />
+                </div>
 
-              <div class="filter-group">
-                <FormSelect
-                  id="unit"
-                  label="Unit"
-                  v-model="selectedUnit"
-                  placeholder="Pilih Unit"
-                  :options="unitOptions"
-                  :allowEmpty="true"
-                  :disabled="!selectedCabang"
-                />
-              </div>
+                <div class="filter-group">
+                  <FormSelect
+                    id="unit"
+                    label="Unit"
+                    v-model="selectedUnit"
+                    placeholder="Pilih Unit"
+                    :options="unitOptions"
+                    :allowEmpty="true"
+                    :disabled="!selectedCabang"
+                  />
+                </div>
+              </template>
 
               <button @click="resetFilters" class="reset-button" type="button">
                 <i class="fas fa-redo"></i>
@@ -264,7 +266,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed, onMounted, watch, nextTick } from "vue";
 import { useRoute } from "vue-router";
 import {
   selectedCabang,
@@ -272,6 +274,7 @@ import {
   selectedYear,
   selectedUnit,
   selectedEntityId,
+  syncCabangUnitDefaultsFromEntities,
 } from "@/stores/globalState";
 import { useRole } from "@/composables/useRole";
 import { useDate } from "@/composables/useDate";
@@ -424,8 +427,8 @@ const unitOptions = computed(() => {
   }));
 });
 
-// Watch selectedCabang untuk reset selectedUnit ketika cabang berubah
-watch(selectedCabang, () => {
+// Saat cabang, tahun, atau bulan berubah: sinkronkan entity cabang dan reset unit
+watch([selectedCabang, selectedYear, selectedMonth], () => {
   selectedEntityId.value = Number(
     cabangsData.value.find((cabang) => cabang.name === selectedCabang.value)?.id || undefined,
   );
@@ -459,6 +462,8 @@ const fetchCabangs = async () => {
     if (response && response.data) {
       allCabangsData.value = response.data;
       // filteredCabangs computed akan otomatis update cabangs dan cabangsData
+      await nextTick();
+      await syncCabangUnitDefaultsFromEntities(authStore.user.value, response.data);
     }
   } catch (error) {
     console.error("Error fetching cabangs:", error);
@@ -470,7 +475,7 @@ const fetchCabangs = async () => {
 };
 
 // Fungsi untuk reset semua filter
-const resetFilters = () => {
+const resetFilters = async () => {
   selectedYear.value = "";
   // Hanya reset bulan jika bukan di halaman range-satuan-pengukuran
   if (!isRangeSatuanPengukuran.value) {
@@ -478,10 +483,19 @@ const resetFilters = () => {
   }
   selectedCabang.value = "";
   selectedUnit.value = "";
+  await nextTick();
+  if (
+    (hasRole("CABANG") || hasRole("UNIT")) &&
+    allCabangsData.value.length
+  ) {
+    await syncCabangUnitDefaultsFromEntities(authStore.user.value, allCabangsData.value);
+  }
 };
-
 onMounted(() => {
-  fetchCabangs();
+  // PUSAT tidak punya filter cabang/unit di sidebar; data cabang tidak dipakai
+  if (!hasRole("PUSAT")) {
+    fetchCabangs();
+  }
 });
 
 const toggleFilters = () => {
