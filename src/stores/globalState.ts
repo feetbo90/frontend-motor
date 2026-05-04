@@ -175,7 +175,7 @@ export const labaRugiData = ref({
 
 // Data untuk cadangan
 export const cadanganData = ref({
-  total_reserves: 0,
+  // total_reserves: 0,
   cadangan_piutang: 0,
   macet_real: 0,
   surplus_devist: 0,
@@ -194,6 +194,7 @@ export const sumberDayaData = ref({
   jumlah_unit: 0,
   kasir: 0,
   administrasi: 0,
+  mekanik: 0,
   pdl: 0,
   formasi_kurang: 0,
   kontrak_kantor: 0,
