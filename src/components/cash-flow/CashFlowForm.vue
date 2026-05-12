@@ -138,7 +138,7 @@
                     </td>
                     <td class="field-input">
                       <FormField id="saldo-akhir" label="" type="number" v-model="formData.saldo_akhir" placeholder="0"
-                        :error="errors.saldoAkhir" format="currency" :readonly="true" />
+                        :error="errors.saldoAkhir" format="currency" />
                     </td>
                   </tr>
                 </tbody>
@@ -270,8 +270,8 @@ const errors = ref<Record<keyof CashFlowSchema, string>>({
 // Auto-calculation watchers
 const kasTunai = computed(() => safeNumber(formData.value.kas_tunai));
 const rekeningBank = computed(() => safeNumber(formData.value.rekening_bank));
-const jumlahKasMacet = computed(() => safeNumber(formData.value.jumlah_kas_macet));
-const jumlahKasLancar = computed(() => safeNumber(formData.value.jumlah_kas_lancar));
+//const jumlahKasMacet = computed(() => safeNumber(formData.value.jumlah_kas_macet));
+//const jumlahKasLancar = computed(() => safeNumber(formData.value.jumlah_kas_lancar));
 
 // Watch for kas lancar calculation
 watch(
@@ -283,15 +283,16 @@ watch(
 );
 
 // Watch for saldo akhir calculation
-watch(
+/* watch(
   [jumlahKasLancar, jumlahKasMacet],
   () => {
     formData.value.saldo_akhir = Math.max(0, jumlahKasLancar.value - jumlahKasMacet.value);
   },
   { immediate: true },
 );
+*/
 
-watch(
+/* watch(
   [
     () => formData.value.jumlah_kas_macet,
     () => formData.value.bon_karyawan,
@@ -309,6 +310,8 @@ watch(
   },
   { immediate: true },
 );
+*/
+
 const fetchList = async () => {
   try {
     isGlobalLoading.value = true;
