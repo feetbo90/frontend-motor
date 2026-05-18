@@ -41,7 +41,7 @@
                   <th class="col-no" rowspan="2">No.</th>
                   <th class="col-uraian" rowspan="2">Uraian</th>
                   <th class="col-year-value" :colspan="visibleMonthEnds.length * 2">
-                    Tahun {{ selectedYear || "—" }}
+                    Tahun {{ selectedYear || "" }}
                   </th>
                   <th class="col-jumlah" rowspan="2">Jumlah</th>
                 </tr>
@@ -78,7 +78,7 @@
                           )
                         }}
                       </template>
-                      <template v-else>—</template>
+                      <template v-else></template>
                     </td>
                     <td class="col-r">
                       {{
@@ -92,7 +92,7 @@
                                 getRFieldForMonth(row.config, monthEnd)!,
                               ),
                             )
-                          : "—"
+                          : " "
                       }}
                     </td>
                   </template>
@@ -125,7 +125,7 @@
                                 row.config.rField,
                               ),
                             )
-                          : "-"
+                          : ""
                       }}
                     </td>
                   </template>
@@ -161,13 +161,13 @@
                                 ),
                               ),
                             )
-                          : "-"
+                          : ""
                       }}
                     </td>
                     <td class="col-bulan">-</td>
                   </template>
                   <td class="col-jumlah">
-                    {{ row.config ? getRatioProduksiJumlah(entity.name, row) : "—" }}
+                    {{ row.config ? getRatioProduksiJumlah(entity.name, row) : "" }}
                   </td>
                 </tr>
               </tbody>
@@ -321,7 +321,7 @@ const excelDataByEntity = computed(() => {
           );
           cells.push(formatNumber(val));
         } else {
-          cells.push("—");
+          cells.push("");
         }
         const rKey = getRKey(row.config);
         const rField = getRFieldForMonth(row.config, monthEnd);
@@ -329,7 +329,7 @@ const excelDataByEntity = computed(() => {
           const v = getMonthlyValueByKey(dataSource, entityName, monthEnd, rKey, rField);
           cells.push(formatNumber(v));
         } else {
-          cells.push("—");
+          cells.push("");
         }
       });
       cells.push(getUraianRowRSum(entityName, row));
@@ -344,7 +344,7 @@ const excelDataByEntity = computed(() => {
     TINGKAT_PRODUKSI_ROWS.forEach((row) => {
       const cells: (string | number)[] = [row.no, row.uraian];
       months.forEach((monthEnd) => {
-        cells.push("-");
+        cells.push("");
         const val = getMonthlyValueByKey(
           dataSource,
           entityName,
@@ -375,7 +375,7 @@ const excelDataByEntity = computed(() => {
         );
         // Persentase di kolom bulan, kolom R diisi tanda "-"
         cells.push(formatPercentage(Number(val)));
-        cells.push("-");
+        cells.push("");
       });
       cells.push(getRatioProduksiJumlah(entityName, row));
       rows.push(makeRow(cells));
@@ -423,7 +423,7 @@ async function downloadExcelWithStyle() {
     });
   };
 
-  const yearLabel = `Tahun ${selectedYear.value || "—"}`;
+  const yearLabel = `Tahun ${selectedYear.value || ""}`;
 
   blocks.forEach((block) => {
     // 1. Baris judul entity (di atas header), colspan 2 (No. + Uraian)
@@ -515,7 +515,13 @@ function getRFieldForMonth(config: RowConfig | undefined, monthEnd: number): str
   return config.rFieldBase + String(Math.min(monthEnd, rMax.value));
 }
 
-type UraianRow = { no: number; uraian: string; config?: RowConfig; skipJumlah?: boolean };
+type UraianRow = {
+  no: number;
+  uraian: string;
+  config?: RowConfig;
+  skipJumlah?: boolean;
+  jumlahFromLastMonth?: boolean;
+};
 
 type RatioProduksiJumlahFormula = { numerator: number; denominator: number };
 
@@ -526,10 +532,29 @@ type RatioProduksiRow = {
   jumlahFormula: RatioProduksiJumlahFormula;
 };
 
+/** Nilai bulan terakhir yang tampil (untuk saldo akhir dll., bukan dijumlahkan) */
+function getUraianRowLastMonthNumeric(entityName: string, uraianNo: number): number {
+  const row = URAIAN_ROWS.find((r) => r.no === uraianNo);
+  if (!row?.config || !("key" in row.config)) return 0;
+  const data = ratesRatiosData.value;
+  const months = visibleMonthEnds.value;
+  const lastMonth = months[months.length - 1];
+  if (!data || !lastMonth) return 0;
+  const v = getMonthlyValueByKey(
+    data,
+    entityName,
+    lastMonth,
+    row.config.key,
+    row.config.monthField,
+  );
+  return typeof v === "number" && !Number.isNaN(v) ? v : 0;
+}
+
 /** Total nilai kolom bulan untuk baris Uraian (dipakai hitung Jumlah & rumus ratio) */
 function getUraianRowJumlahNumeric(entityName: string, uraianNo: number): number {
   const row = URAIAN_ROWS.find((r) => r.no === uraianNo);
   if (!row?.config) return 0;
+  if (row.jumlahFromLastMonth) return getUraianRowLastMonthNumeric(entityName, uraianNo);
   const data = ratesRatiosData.value;
   if (!data) return 0;
   let sum = 0;
@@ -552,6 +577,9 @@ function getUraianRowJumlahNumeric(entityName: string, uraianNo: number): number
 
 /** Jumlah nilai kolom bulan (Januari, Februari, ...) untuk baris Uraian */
 function getUraianRowRSum(entityName: string, row: UraianRow): string {
+  if (row.jumlahFromLastMonth) {
+    return formatNumber(getUraianRowLastMonthNumeric(entityName, row.no));
+  }
   if (row.skipJumlah) return "";
   return formatNumber(getUraianRowJumlahNumeric(entityName, row.no));
 }
@@ -559,7 +587,7 @@ function getUraianRowRSum(entityName: string, row: UraianRow): string {
 /** Jumlah nilai R untuk baris Tingkat Produksi */
 function getTingkatRowRSum(entityName: string, row: { config: TingkatProduksiConfig }): string {
   const data = ratesRatiosData.value;
-  if (!data) return "—";
+  if (!data) return "";
   let sum = 0;
   for (const monthEnd of visibleMonthEnds.value) {
     const v = getMonthlyValueByKey(data, entityName, monthEnd, row.config.key, row.config.rField);
@@ -737,10 +765,11 @@ const URAIAN_ROWS: UraianRow[] = [
     no: 19,
     uraian: "Saldo Pokok Piutang Akhir",
     skipJumlah: true,
+    jumlahFromLastMonth: true,// mengambil nilai bulan terakhir (bukan penjumlahan), mis. saldo akhir
     config: {
       key: "ratio_empat",
       monthField: "saldo_akhir_bulan_ini",
-      rFieldBase: "average_saldo_akhir_r",
+      //rFieldBase: "average_saldo_akhir_r",
     },
   },
 ];
