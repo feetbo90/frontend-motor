@@ -244,7 +244,7 @@ export function mapRatesRatiosToProductRateData(
   res: ProductRatesRatiosData
 ): ProductRateData {
   const entityType = res.entity_type;
-  const units = res.units ?? [];
+  const units = [...(res.units ?? [])].sort((a, b) => a.unit_id - b.unit_id);
   const rootEntityType =
     entityType === "CABANG" ? "CABANG" : entityType === "PUSAT" ? "PUSAT" : "UNIT";
   const entityIds =
