@@ -30,7 +30,7 @@
     </div>
     <div v-else>
       <div v-for="entity in apiData.entityIds" :key="entity.id" class="entity-section">
-        <h3 class="entity-title">{{ entity.name }} ({{ entity.type }})</h3>
+        <h3 class="entity-title">{{ entity.name }}</h3>
 
         <!-- Tabel laporan: No, Uraian, kolom bulan + R mengikuti visibleMonthEnds (selectedMonth atau 1–12) -->
         <div class="table-section">
