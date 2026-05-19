@@ -7,7 +7,7 @@
         </div>
         <div class="welcome-hero__text">
           <p class="welcome-hero__eyebrow">Selamat datang di PANDU</p>
-          <h1 class="welcome-hero__title">Halo, {{ displayName }}</h1>
+          <h1 class="welcome-hero__title">Halo,</h1>
           <p class="welcome-hero__subtitle">
             Sistem pengukuran kinerja untuk entitas
             <span class="role-badge">{{ roleLabel }}</span>.
