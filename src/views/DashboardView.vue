@@ -159,8 +159,6 @@ const ROLE_LABELS: Record<string, string> = {
   PUSAT: "Pusat",
 };
 
-const displayName = computed(() => authStore.user.value?.name?.trim() || "Pengguna");
-
 const roleLabel = computed(() => {
   const type = authStore.user.value?.entity_type;
   return type ? (ROLE_LABELS[type] ?? type) : "—";
