@@ -53,7 +53,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="row in URAIAN_ROWS" :key="row.no">
+                <tr v-for="row in getVisibleUraianRows(entity.type)" :key="row.no">
                   <td class="col-no">{{ row.no }}</td>
                   <td class="col-uraian">{{ row.uraian }}</td>
                   <template v-for="monthEnd in visibleMonthEnds" :key="monthEnd">
@@ -108,7 +108,7 @@
                   </template>
                   <td class="col-jumlah"></td>
                 </tr>
-                <tr v-for="row in TINGKAT_PRODUKSI_ROWS" :key="'tp-' + row.no">
+                <tr v-for="row in getVisibleTingkatProduksiRows(entity.type)" :key="'tp-' + row.no">
                   <td class="col-no">{{ row.no }}</td>
                   <td class="col-uraian">{{ row.uraian }}</td>
                   <template v-for="monthEnd in visibleMonthEnds" :key="monthEnd">
@@ -143,7 +143,7 @@
                   </template>
                   <td class="col-jumlah"></td>
                 </tr>
-                <tr v-for="row in RATIO_PRODUKSI_ROWS" :key="'rp-' + row.no">
+                <tr v-for="row in getVisibleRatioProduksiRows(entity.type)" :key="'rp-' + row.no">
                   <td class="col-no">{{ row.no }}</td>
                   <td class="col-uraian">{{ row.uraian }}</td>
                   <template v-for="monthEnd in visibleMonthEnds" :key="monthEnd">
@@ -306,7 +306,7 @@ const excelDataByEntity = computed(() => {
     const rows: Record<string, string | number>[] = [];
 
     // URAIAN_ROWS
-    URAIAN_ROWS.forEach((row) => {
+    getVisibleUraianRows(entity.type).forEach((row) => {
       const cells: (string | number)[] = [row.no, row.uraian];
       months.forEach((monthEnd) => {
         if (row.config && "type" in row.config && row.config.type === "unit_count") {
@@ -341,7 +341,7 @@ const excelDataByEntity = computed(() => {
     for (let i = 2; i < cols.length; i++) subhead1.push("");
     rows.push(makeRow(subhead1));
 
-    TINGKAT_PRODUKSI_ROWS.forEach((row) => {
+    getVisibleTingkatProduksiRows(entity.type).forEach((row) => {
       const cells: (string | number)[] = [row.no, row.uraian];
       months.forEach((monthEnd) => {
         cells.push("");
@@ -363,7 +363,7 @@ const excelDataByEntity = computed(() => {
     for (let i = 2; i < cols.length; i++) subhead2.push("");
     rows.push(makeRow(subhead2));
 
-    RATIO_PRODUKSI_ROWS.forEach((row) => {
+    getVisibleRatioProduksiRows(entity.type).forEach((row) => {
       const cells: (string | number)[] = [row.no, row.uraian];
       months.forEach((monthEnd) => {
         const val = getMonthlyValueByKey(
@@ -521,7 +521,26 @@ type UraianRow = {
   config?: RowConfig;
   skipJumlah?: boolean;
   jumlahFromLastMonth?: boolean;
+  /** Kolom Jumlah dari field API (bukan diambil dari bulan terakhir yang tampil) */
+  jumlahField?: string;
+  /** Sembunyikan untuk tipe entitas di entityIds (mis. UNIT) */
+  hideForEntityTypes?: string[];
 };
+
+function filterRowsByEntityType<T extends { hideForEntityTypes?: string[] }>(
+  rows: T[],
+  entityType: string,
+): T[] {
+  const normalizedType = entityType?.toUpperCase() ?? "";
+  return rows.filter((row) => {
+    if (!row.hideForEntityTypes?.length) return true;
+    return !row.hideForEntityTypes.some((t) => t.toUpperCase() === normalizedType);
+  });
+}
+
+function getVisibleUraianRows(entityType: string): UraianRow[] {
+  return filterRowsByEntityType(URAIAN_ROWS, entityType);
+}
 
 type RatioProduksiJumlahFormula = { numerator: number; denominator: number };
 
@@ -530,7 +549,12 @@ type RatioProduksiRow = {
   uraian: string;
   config: TingkatProduksiConfig;
   jumlahFormula: RatioProduksiJumlahFormula;
+  hideForEntityTypes?: string[];
 };
+
+function getVisibleRatioProduksiRows(entityType: string): RatioProduksiRow[] {
+  return filterRowsByEntityType(RATIO_PRODUKSI_ROWS, entityType);
+}
 
 /** Nilai bulan terakhir yang tampil (untuk saldo akhir dll., bukan dijumlahkan) */
 function getUraianRowLastMonthNumeric(entityName: string, uraianNo: number): number {
@@ -550,10 +574,28 @@ function getUraianRowLastMonthNumeric(entityName: string, uraianNo: number): num
   return typeof v === "number" && !Number.isNaN(v) ? v : 0;
 }
 
+/** Jumlah dari field khusus API (mis. jumlah_cadangan_piutang) — bulan terakhir yang tampil */
+function getUraianRowJumlahFromField(entityName: string, row: UraianRow): number {
+  if (!row.jumlahField || !row.config || !("key" in row.config)) return 0;
+  const data = ratesRatiosData.value;
+  const months = visibleMonthEnds.value;
+  const lastMonth = months[months.length - 1];
+  if (!data || !lastMonth) return 0;
+  const v = getMonthlyValueByKey(
+    data,
+    entityName,
+    lastMonth,
+    row.config.key,
+    row.jumlahField,
+  );
+  return typeof v === "number" && !Number.isNaN(v) ? v : 0;
+}
+
 /** Total nilai kolom bulan untuk baris Uraian (dipakai hitung Jumlah & rumus ratio) */
 function getUraianRowJumlahNumeric(entityName: string, uraianNo: number): number {
   const row = URAIAN_ROWS.find((r) => r.no === uraianNo);
   if (!row?.config) return 0;
+  if (row.jumlahField) return getUraianRowJumlahFromField(entityName, row);
   if (row.jumlahFromLastMonth) return getUraianRowLastMonthNumeric(entityName, uraianNo);
   const data = ratesRatiosData.value;
   if (!data) return 0;
@@ -577,6 +619,9 @@ function getUraianRowJumlahNumeric(entityName: string, uraianNo: number): number
 
 /** Jumlah nilai kolom bulan (Januari, Februari, ...) untuk baris Uraian */
 function getUraianRowRSum(entityName: string, row: UraianRow): string {
+  if (row.jumlahField) {
+    return formatNumber(getUraianRowJumlahFromField(entityName, row));
+  }
   if (row.jumlahFromLastMonth) {
     return formatNumber(getUraianRowLastMonthNumeric(entityName, row.no));
   }
@@ -607,7 +652,7 @@ function getRatioProduksiJumlah(entityName: string, row: RatioProduksiRow): stri
   return formatPercentage(ratioPercent);
 }
 
-/** 19 baris uraian sesuai gambar laporan. Kolom R1–R12 pakai average_*_r1 … average_*_r12. */
+/** 20 baris uraian sesuai gambar laporan. Kolom R1–R12 pakai average_*_r1 … average_*_r12. */
 const URAIAN_ROWS: UraianRow[] = [
   {
     no: 1,
@@ -722,12 +767,15 @@ const URAIAN_ROWS: UraianRow[] = [
   {
     no: 14,
     uraian: "Satuan Kerja",
+    hideForEntityTypes: ["UNIT"],
     skipJumlah: true,
     config: { key: "rate_delapan", monthField: "total_satuan_kerja", rFieldBase: "average_satuan_kerja_r" },
   },
   {
     no: 15,
-    uraian: "Cad. PH/Peny Stock",
+    uraian: "Cad. Penghapusan Piutang",
+    hideForEntityTypes: ["UNIT"],
+    jumlahField: "jumlah_cadangan_piutang",
     config: {
       key: "rate_sembilan",
       monthField: "beban_gabungan_bulan_ini",
@@ -736,7 +784,19 @@ const URAIAN_ROWS: UraianRow[] = [
   },
   {
     no: 16,
+    uraian: "Cad. Penghapusan Stock",
+    hideForEntityTypes: ["UNIT"],
+    jumlahField: "jumlah_cadangan_stock",
+    config: {
+      key: "rate_sembilan",
+      monthField: "cadangan_stock_bulan_ini",
+      rFieldBase: "average_cadangan_stock_r",
+    },
+  },
+  {
+    no: 17,
     uraian: "Laba/Rugi",
+    hideForEntityTypes: ["UNIT"],
     config: {
       key: "rate_sepuluh",
       monthField: "kumulatif_bulan_ini",
@@ -744,7 +804,7 @@ const URAIAN_ROWS: UraianRow[] = [
     },
   },
   {
-    no: 17,
+    no: 18,
     uraian: "Realisasi Pokok",
     config: {
       key: "ratio_satu",
@@ -753,7 +813,7 @@ const URAIAN_ROWS: UraianRow[] = [
     },
   },
   {
-    no: 18,
+    no: 19,
     uraian: "Kenaikan/T Macet",
     config: {
       key: "ratio_dua",
@@ -762,10 +822,10 @@ const URAIAN_ROWS: UraianRow[] = [
     },
   },
   {
-    no: 19,
+    no: 20,
     uraian: "Saldo Pokok Piutang Akhir",
     skipJumlah: true,
-    jumlahFromLastMonth: true,// mengambil nilai bulan terakhir (bukan penjumlahan), mis. saldo akhir
+    jumlahFromLastMonth: true,
     config: {
       key: "ratio_empat",
       monthField: "saldo_akhir_bulan_ini",
@@ -777,8 +837,19 @@ const URAIAN_ROWS: UraianRow[] = [
 /** Config Tingkat Produksi: hanya isi kolom R1–R12 (key + rField) */
 type TingkatProduksiConfig = { key: RateOrRatioKey; rField: string };
 
-/** 11 baris Tingkat Produksi sesuai gambar laporan */
-const TINGKAT_PRODUKSI_ROWS: { no: number; uraian: string; config: TingkatProduksiConfig }[] = [
+type TingkatProduksiRow = {
+  no: number;
+  uraian: string;
+  config: TingkatProduksiConfig;
+  hideForEntityTypes?: string[];
+};
+
+function getVisibleTingkatProduksiRows(entityType: string): TingkatProduksiRow[] {
+  return filterRowsByEntityType(TINGKAT_PRODUKSI_ROWS, entityType);
+}
+
+/** 12 baris Tingkat Produksi sesuai gambar laporan */
+const TINGKAT_PRODUKSI_ROWS: TingkatProduksiRow[] = [
   {
     no: 1,
     uraian: "Rata-rata Pembiayaan / Unit Penjualan",
@@ -817,39 +888,49 @@ const TINGKAT_PRODUKSI_ROWS: { no: number; uraian: string; config: TingkatProduk
   {
     no: 8,
     uraian: "Rata-rata Penyusutan Inventaris / Satuan Kerja",
+    hideForEntityTypes: ["UNIT"],
     config: { key: "rate_delapan", rField: "penyusutan_per_satuan_kerja" },
   },
   {
     no: 9,
-    uraian: "Rata-rata Cad PH dan Peny Stock / Satuan Kerja",
+    uraian: "Rata-rata Cad. Penghapusan Piutang",
+    hideForEntityTypes: ["UNIT"],
     config: { key: "rate_sembilan", rField: "beban_gabungan_per_satuan_kerja" },
   },
   {
     no: 10,
-    uraian: "Rata-rata Laba/rugi nett / Satuan Kerja",
-    config: { key: "rate_sepuluh", rField: "kumulatif_per_satuan_kerja" },
+    uraian: "Rata-rata Cad. Penghapusan Stock",
+    hideForEntityTypes: ["UNIT"],
+    config: { key: "rate_sembilan", rField: "cadangan_stock_per_satuan_kerja" },
   },
   {
     no: 11,
+    uraian: "Rata-rata Laba/rugi nett / Satuan Kerja",
+    hideForEntityTypes: ["UNIT"],
+    config: { key: "rate_sepuluh", rField: "kumulatif_per_satuan_kerja" },
+  },
+  {
+    no: 12,
     uraian: "Rata-rata Laba/rugi nett / Karyawan",
+    hideForEntityTypes: ["UNIT"],
     config: { key: "rate_sebelas", rField: "kumulatif_per_karyawan" },
   },
 ];
 
-/** 11 baris Ratio Produksi (hanya kolom R1–R12, nilai sebagai persentase) */
+/** 12 baris Ratio Produksi (hanya kolom R1–R12, nilai sebagai persentase) */
 /** Kolom Jumlah = jumlah uraian pembilang / jumlah uraian penyebut (no. baris Uraian) */
 const RATIO_PRODUKSI_ROWS: RatioProduksiRow[] = [
   {
     no: 1,
     uraian: "Ratio Pembiayaan / Realisasi Pokok",
     config: { key: "ratio_satu", rField: "pembiayaan_per_realisasi_pokok" },
-    jumlahFormula: { numerator: 1, denominator: 17 },
+    jumlahFormula: { numerator: 1, denominator: 18 },
   },
   {
     no: 2,
     uraian: "Ratio Kn /T macet / Pembiayaan",
     config: { key: "ratio_dua", rField: "rasio_kemacetan_pembiayaan" },
-    jumlahFormula: { numerator: 18, denominator: 1 },
+    jumlahFormula: { numerator: 19, denominator: 1 },
   },
   {
     no: 3,
@@ -861,7 +942,7 @@ const RATIO_PRODUKSI_ROWS: RatioProduksiRow[] = [
     no: 4,
     uraian: "Ratio Pendapatan Bunga / So. Piutang Pokok Akhir",
     config: { key: "ratio_empat", rField: "rasio_realisasi_bunga_per_total_piutang" },
-    jumlahFormula: { numerator: 6, denominator: 19 },
+    jumlahFormula: { numerator: 6, denominator: 20 },
   },
   {
     no: 5,
@@ -901,9 +982,17 @@ const RATIO_PRODUKSI_ROWS: RatioProduksiRow[] = [
   },
   {
     no: 11,
-    uraian: "Ratio Biaya Cad PH dan Peny Stock / Pendapatan",
+    uraian: "Ratio Biaya Cad. Penghapusan Piutang",
+    hideForEntityTypes: ["UNIT"],
     config: { key: "ratio_sebelas", rField: "rasio_cadangan_per_pendapatan" },
     jumlahFormula: { numerator: 15, denominator: 9 },
+  },
+  {
+    no: 12,
+    uraian: "Ratio Biaya Cad. Penghapusan Stock",
+    hideForEntityTypes: ["UNIT"],
+    config: { key: "ratio_sebelas", rField: "rasio_cadangan_stock_per_pendapatan" },
+    jumlahFormula: { numerator: 16, denominator: 9 },
   },
 ];
 

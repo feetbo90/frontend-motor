@@ -441,11 +441,16 @@ export interface RatesRatiosRateDelapanItem {
 export interface RatesRatiosRateSembilanItem {
   month_end: number;
   beban_gabungan_bulan_ini: number;
+  cadangan_stock_bulan_ini: number;
+  jumlah_cadangan_piutang: number;
+  jumlah_cadangan_stock: number;
   total_beban_gabungan: number;
   average_beban_gabungan_r1: number;
+  average_cadangan_stock_r1: number;
   average_satuan_kerja_r1: number;
   total_satuan_kerja: number;
   beban_gabungan_per_satuan_kerja: number;
+  cadangan_stock_per_satuan_kerja: number;
   [key: string]: number;
 }
 
