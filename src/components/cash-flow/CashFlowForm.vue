@@ -292,7 +292,7 @@ watch(
 );
 */
 
-/* watch(
+ watch(
   [
     () => formData.value.jumlah_kas_macet,
     () => formData.value.bon_karyawan,
@@ -310,7 +310,6 @@ watch(
   },
   { immediate: true },
 );
-*/
 
 const fetchList = async () => {
   try {
@@ -395,7 +394,7 @@ async function handleSave() {
 
     handleReset();
     await fetchList();
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error saving cash flow:", error);
   }
 }
@@ -455,7 +454,6 @@ function cancelEdit() {
 
 function deleteRow(id: number) {
   try {
-    const row = entries.value.find((item) => Number(item.id) === id);
     showConfirmModal.value = true;
     idSelected.value = id;
   } catch (error) {
@@ -476,7 +474,7 @@ async function handleConfirmDelete() {
       idSelected.value = null;
       await fetchList();
     }
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error deleting cash flow:", error);
   }
 }
