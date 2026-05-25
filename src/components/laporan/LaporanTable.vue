@@ -53,8 +53,11 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="row in getVisibleUraianRows(entity.type)" :key="row.no">
-                  <td class="col-no">{{ row.no }}</td>
+                <tr
+                  v-for="(row, uraianIndex) in getVisibleUraianRows(entity.type)"
+                  :key="row.no"
+                >
+                  <td class="col-no">{{ uraianIndex + 1 }}</td>
                   <td class="col-uraian">{{ row.uraian }}</td>
                   <template v-for="monthEnd in visibleMonthEnds" :key="monthEnd">
                     <td class="col-bulan">
@@ -108,8 +111,11 @@
                   </template>
                   <td class="col-jumlah"></td>
                 </tr>
-                <tr v-for="row in getVisibleTingkatProduksiRows(entity.type)" :key="'tp-' + row.no">
-                  <td class="col-no">{{ row.no }}</td>
+                <tr
+                  v-for="(row, tingkatIndex) in getVisibleTingkatProduksiRows(entity.type)"
+                  :key="'tp-' + row.no"
+                >
+                  <td class="col-no">{{ tingkatIndex + 1 }}</td>
                   <td class="col-uraian">{{ row.uraian }}</td>
                   <template v-for="monthEnd in visibleMonthEnds" :key="monthEnd">
                     <td class="col-bulan">-</td>
@@ -143,8 +149,11 @@
                   </template>
                   <td class="col-jumlah"></td>
                 </tr>
-                <tr v-for="row in getVisibleRatioProduksiRows(entity.type)" :key="'rp-' + row.no">
-                  <td class="col-no">{{ row.no }}</td>
+                <tr
+                  v-for="(row, ratioIndex) in getVisibleRatioProduksiRows(entity.type)"
+                  :key="'rp-' + row.no"
+                >
+                  <td class="col-no">{{ ratioIndex + 1 }}</td>
                   <td class="col-uraian">{{ row.uraian }}</td>
                   <template v-for="monthEnd in visibleMonthEnds" :key="monthEnd">
                     <td class="col-r">
@@ -306,8 +315,8 @@ const excelDataByEntity = computed(() => {
     const rows: Record<string, string | number>[] = [];
 
     // URAIAN_ROWS
-    getVisibleUraianRows(entity.type).forEach((row) => {
-      const cells: (string | number)[] = [row.no, row.uraian];
+    getVisibleUraianRows(entity.type).forEach((row, index) => {
+      const cells: (string | number)[] = [index + 1, row.uraian];
       months.forEach((monthEnd) => {
         if (row.config && "type" in row.config && row.config.type === "unit_count") {
           cells.push(getUnitCount(dataSource));
@@ -341,8 +350,8 @@ const excelDataByEntity = computed(() => {
     for (let i = 2; i < cols.length; i++) subhead1.push("");
     rows.push(makeRow(subhead1));
 
-    getVisibleTingkatProduksiRows(entity.type).forEach((row) => {
-      const cells: (string | number)[] = [row.no, row.uraian];
+    getVisibleTingkatProduksiRows(entity.type).forEach((row, index) => {
+      const cells: (string | number)[] = [index + 1, row.uraian];
       months.forEach((monthEnd) => {
         cells.push("");
         const val = getMonthlyValueByKey(
@@ -363,8 +372,8 @@ const excelDataByEntity = computed(() => {
     for (let i = 2; i < cols.length; i++) subhead2.push("");
     rows.push(makeRow(subhead2));
 
-    getVisibleRatioProduksiRows(entity.type).forEach((row) => {
-      const cells: (string | number)[] = [row.no, row.uraian];
+    getVisibleRatioProduksiRows(entity.type).forEach((row, index) => {
+      const cells: (string | number)[] = [index + 1, row.uraian];
       months.forEach((monthEnd) => {
         const val = getMonthlyValueByKey(
           dataSource,
