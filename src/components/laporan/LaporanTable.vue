@@ -998,7 +998,7 @@ const RATIO_PRODUKSI_ROWS: RatioProduksiRow[] = [
   },
   {
     no: 12,
-    uraian: "Ratio Biaya Cad. Penghapusan Stock / JumlahPendapatan",
+    uraian: "Ratio Biaya Cad. Penghapusan Stock / Jumlah Pendapatan",
     hideForEntityTypes: ["UNIT"],
     config: { key: "ratio_sebelas", rField: "rasio_cadangan_stock_per_pendapatan" },
     jumlahFormula: { numerator: 16, denominator: 9 },
