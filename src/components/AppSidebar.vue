@@ -259,6 +259,16 @@
               <span>Export</span>
             </router-link>
           </li>
+          <li v-if="canAccessRoute('/password')">
+            <router-link
+              to="/password"
+              class="nav-link"
+              :class="{ active: $route.name === 'password' }"
+            >
+              <i class="fas fa-key"></i>
+              <span>Password</span>
+            </router-link>
+          </li>
         </ul>
       </nav>
     </div>

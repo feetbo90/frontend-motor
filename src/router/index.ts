@@ -5,6 +5,7 @@ import DashboardView from '@/views/DashboardView.vue'
 import ExportView from '@/views/ExportView.vue'
 import ImportView from '@/views/ImportView.vue'
 import LoadComponentsView from '@/views/LoadComponentsView.vue'
+import PasswordView from '@/views/PasswordView.vue'
 import ProductionComponentView from '@/views/ProductionComponentView.vue'
 import ProfitLostView from '@/views/ProfitLostView.vue'
 import ResidualValueReserveView from '@/views/ResidualValueReserveView.vue'
@@ -95,6 +96,12 @@ const routes = [
     name: 'import',
     component: ImportView,
     meta: { title: 'Data Impor', requiresAuth: true, allowedRoles: ['PUSAT', 'CABANG'] }
+  },
+  {
+    path: '/password',
+    name: 'password',
+    component: PasswordView,
+    meta: { title: 'Password', requiresAuth: true, allowedRoles: ['PUSAT'] }
   },
   {
     path: '/laporan',

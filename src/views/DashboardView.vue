@@ -151,6 +151,13 @@ const QUICK_LINK_DEFS: QuickLink[] = [
     icon: "fas fa-file-export",
     colorClass: "quick-link-card__icon--primary",
   },
+  {
+    path: "/password",
+    title: "Password",
+    description: "Ganti password user cabang dan unit",
+    icon: "fas fa-key",
+    colorClass: "quick-link-card__icon--warning",
+  },
 ];
 
 const ROLE_LABELS: Record<string, string> = {
