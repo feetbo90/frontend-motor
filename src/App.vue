@@ -3,6 +3,7 @@
     <!-- Tampilkan layout utama jika sudah login -->
     <template v-if="isAuthenticated">
       <AppSidebar />
+      <div v-if="isSidebarOpen" class="sidebar-backdrop" @click="isSidebarOpen = false"></div>
       <AppNavbar />
       <main class="main-content">
         <router-view />
@@ -20,17 +21,18 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { onBeforeUnmount, onMounted, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import AppSidebar from './components/AppSidebar.vue'
 import AppNavbar from './components/AppNavbar.vue'
 import { useAuthStore, initializeAuth } from './stores/auth'
 import LoadingCard from './components/LoadingCard.vue'
-import { isGlobalLoading } from './stores/globalState'
+import { isGlobalLoading, isSidebarOpen } from './stores/globalState'
 import { useNotification } from './composables/useNotification'
 import AlertNotification from './components/ui/NotificationAlert.vue'
 
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 const { notifications } = useNotification()
 // Computed property untuk mengecek status authentication
@@ -38,8 +40,18 @@ const isAuthenticated = computed(() => {
   return authStore.isLoggedIn.value
 })
 
+const closeSidebar = () => {
+  isSidebarOpen.value = false
+}
+const closeSidebarOnEscape = (event: KeyboardEvent) => {
+  if (event.key === 'Escape') closeSidebar()
+}
+watch(() => route.fullPath, closeSidebar)
+onBeforeUnmount(() => document.removeEventListener('keydown', closeSidebarOnEscape))
+
 // Initialize authentication state dan redirect
 onMounted(async () => {
+  document.addEventListener('keydown', closeSidebarOnEscape)
   isGlobalLoading.value = true;
   await initializeAuth()
 
@@ -108,25 +120,23 @@ body {
   background: #94a3b8;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  #app {
-    flex-direction: column;
-  }
+.sidebar-backdrop {
+  display: none;
+}
 
+/* Responsive: batas 900px sama dengan AppSidebar.vue dan AppNavbar.vue */
+@media (max-width: 900px) {
   .main-content {
     margin-left: 0;
-    margin-top: 130px;
-    min-height: calc(100vh - 130px);
+    max-width: 100vw;
   }
 
-  .sidebar {
-    width: 100%;
-    max-width: 100%;
-    height: 60px;
+  .sidebar-backdrop {
+    display: block;
     position: fixed;
-    top: 0;
-    z-index: 1000;
+    inset: 0;
+    z-index: 990;
+    background: rgba(15, 23, 42, 0.5);
   }
 }
 

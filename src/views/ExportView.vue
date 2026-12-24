@@ -125,8 +125,14 @@ const resetDates = () => {
 
 <style scoped>
 .container {
-  margin: 2rem;
   width: 100%;
+  padding: 2rem;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 1rem;
+  }
 }
 
 .page-header {
@@ -297,5 +303,27 @@ const resetDates = () => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+@media (max-width: 640px) {
+  .form-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-group {
+    margin-top: 0;
+    padding: 1rem;
+  }
+
+  .actions {
+    flex: none;
+    flex-direction: row;
+    max-width: none;
+  }
+
+  .actions .btn {
+    flex: 1;
+  }
 }
 </style>

@@ -119,4 +119,10 @@ defineProps<{
     background: linear-gradient(135deg, #667eea, #764ba2);
     border-radius: 2px;
   }
+
+@media (max-width: 768px) {
+  .form-section {
+    padding: 1.25rem 1rem;
+  }
+}
 </style>

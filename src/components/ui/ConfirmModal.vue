@@ -14,6 +14,8 @@
                 <p class="card-description">{{ props.description }}</p>
             </div>
 
+            <slot />
+
             <!-- Tombol Aksi -->
             <div class="card-button-wrapper">
                 <button type="button" class="card-button secondary" @click="emit('cancel')">
@@ -54,6 +56,7 @@ const emit = defineEmits<{
 
 .card {
     width: 500px;
+    max-width: calc(100vw - 2rem);
     height: fit-content;
     background: #fff;
     border-radius: 20px;

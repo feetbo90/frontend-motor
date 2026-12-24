@@ -261,8 +261,17 @@ input[type="number"]::-webkit-outer-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
 }
+img {
+  max-width: 100%;
+  height: auto;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
+  .content-card {
+    margin: 1rem;
+  }
+
   .form-grid {
     gap: 1.5rem;
   }

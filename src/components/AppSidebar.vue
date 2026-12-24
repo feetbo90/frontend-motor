@@ -1,5 +1,5 @@
 <template>
-  <div class="sidebar" :class="{ 'filter-open': isFilterOpen }">
+  <div id="app-sidebar" class="sidebar" :class="{ 'filter-open': isFilterOpen, open: isSidebarOpen }">
     <div class="sidebar-header">
       <div class="header-content">
         <div class="logo-wrapper">
@@ -269,6 +269,16 @@
               <span>Password</span>
             </router-link>
           </li>
+          <li v-if="canAccessRoute('/backup')">
+            <router-link
+              to="/backup"
+              class="nav-link"
+              :class="{ active: $route.name === 'backup' }"
+            >
+              <i class="fas fa-database"></i>
+              <span>Backup Database</span>
+            </router-link>
+          </li>
         </ul>
       </nav>
     </div>
@@ -284,6 +294,7 @@ import {
   selectedYear,
   selectedUnit,
   selectedEntityId,
+  isSidebarOpen,
   syncCabangUnitDefaultsFromEntities,
 } from "@/stores/globalState";
 import { useRole } from "@/composables/useRole";
@@ -1169,5 +1180,29 @@ const toggleFilters = () => {
 .submenu-leave-from {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Layar kecil: sidebar menjadi menu geser yang dibuka dari tombol di navbar */
+@media (max-width: 900px) {
+  .sidebar {
+    z-index: 1000;
+    width: min(300px, 85vw);
+    height: 100dvh;
+    overscroll-behavior: contain;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform 0.25s ease,
+      visibility 0.25s;
+  }
+
+  .sidebar.open {
+    visibility: visible;
+    transform: none;
+  }
+
+  .sidebar-header {
+    position: static;
+  }
 }
 </style>

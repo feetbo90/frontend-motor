@@ -122,8 +122,14 @@ const openFilePicker = () => {
 
 <style scoped>
 .container {
-  margin: 2rem;
   width: 100%;
+  padding: 2rem;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 1rem;
+  }
 }
 
 .page-header {

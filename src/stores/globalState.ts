@@ -233,6 +233,8 @@ export const cashFlowData = ref({
 
 // Global loading state
 export const isGlobalLoading = ref(false);
+// Sidebar menjadi menu geser di layar kecil
+export const isSidebarOpen = ref(false)
 
 // Computed values
 export const currentPeriod = computed(() => {

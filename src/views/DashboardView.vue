@@ -470,6 +470,13 @@ const quickLinks = computed(() =>
   line-height: 1.55;
 }
 
+/* margin-inline: auto di atas menghapus jarak tepi begitu layar lebih sempit dari 960px + sidebar */
+@media (max-width: 1300px) {
+  .dashboard-onboarding {
+    margin-inline: 1rem;
+  }
+}
+
 @media (max-width: 640px) {
   .welcome-hero {
     flex-direction: column;

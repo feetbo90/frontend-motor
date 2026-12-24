@@ -27,3 +27,12 @@ export async function updateUserPassword(
   });
   return data;
 }
+
+// Tanpa entity_type berarti akun PUSAT. Backend hanya menerimanya dari admin PUSAT yang login.
+export async function createPusatAccount(payload: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<void> {
+  await useAxios().post("/auth/register", payload);
+}

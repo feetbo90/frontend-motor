@@ -1,5 +1,6 @@
 import type { User } from '@/types/auth-login.type'
 import AuthView from '@/views/AuthView.vue'
+import BackupView from '@/views/BackupView.vue'
 import CashFlowView from '@/views/CashFlowView.vue'
 import DashboardView from '@/views/DashboardView.vue'
 import ExportView from '@/views/ExportView.vue'
@@ -89,7 +90,7 @@ const routes = [
     path: '/export',
     name: 'export',
     component: ExportView,
-    meta: { title: 'Data Ekspor', requiresAuth: true, allowedRoles: ['PUSAT', 'UNIT'] }
+    meta: { title: 'Data Ekspor', requiresAuth: true, allowedRoles: ['PUSAT'] }
   },
   {
     path: '/import',
@@ -102,6 +103,12 @@ const routes = [
     name: 'password',
     component: PasswordView,
     meta: { title: 'Password', requiresAuth: true, allowedRoles: ['PUSAT'] }
+  },
+  {
+    path: '/backup',
+    name: 'backup',
+    component: BackupView,
+    meta: { title: 'Backup Database', requiresAuth: true, allowedRoles: ['PUSAT'] }
   },
   {
     path: '/laporan',

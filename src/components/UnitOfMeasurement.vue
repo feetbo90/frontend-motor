@@ -1328,4 +1328,22 @@ tbody tr:hover {
   text-align: center;
   color: #6b7280;
 }
+
+.card-body {
+  overflow-x: auto;
+}
+
+@media (max-width: 768px) {
+  .section-header h2 {
+    font-size: 1.375rem;
+  }
+
+  .entity-header {
+    padding: 12px 16px;
+  }
+
+  .entity-content {
+    padding: 12px;
+  }
+}
 </style>

@@ -2,6 +2,16 @@
   <nav class="navbar">
     <div class="navbar-content">
       <div class="navbar-left">
+        <button
+          class="sidebar-toggle"
+          type="button"
+          aria-label="Buka menu"
+          aria-controls="app-sidebar"
+          :aria-expanded="isSidebarOpen"
+          @click="isSidebarOpen = true"
+        >
+          <i class="fas fa-bars"></i>
+        </button>
         <div class="page-info">
           <h3>{{ pageTitle }}</h3>
         </div>
@@ -112,7 +122,7 @@ const handleClickOutside = (event: Event) => {
 
 // Add event listener when component mounts
 import { onMounted, onUnmounted } from 'vue'
-import { resetPeriodeFilter } from '@/stores/globalState'
+import { isSidebarOpen, resetPeriodeFilter } from '@/stores/globalState'
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
@@ -142,6 +152,26 @@ onUnmounted(() => {
   justify-content: space-between;
   height: 100%;
   padding: 0 2rem;
+}
+
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.sidebar-toggle {
+  display: none;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: var(--gray-100);
+  color: #1e293b;
+  font-size: 1.1rem;
 }
 
 .page-info h3 {
@@ -275,9 +305,13 @@ onUnmounted(() => {
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .navbar {
     left: 0;
+  }
+
+  .sidebar-toggle {
+    display: block;
   }
 
   .navbar-content {

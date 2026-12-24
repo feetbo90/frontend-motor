@@ -3,7 +3,7 @@
     <header class="page-header">
       <div class="title-group">
         <h1>Password</h1>
-        <p class="subtitle">Kelola password user cabang dan unit.</p>
+        <p class="subtitle">Kelola password user cabang dan unit, serta akun PUSAT.</p>
       </div>
     </header>
 
@@ -93,7 +93,7 @@
         </div>
       </section>
 
-      <section class="panel password-panel">
+      <section ref="passwordPanel" class="panel password-panel">
         <div class="panel-heading">
           <div>
             <h2>Update Password</h2>
@@ -164,10 +164,13 @@
         </form>
       </section>
     </div>
+
+    <PusatAccountForm @created="loadUsers" />
   </div>
 </template>
 
 <script setup lang="ts">
+import PusatAccountForm from "@/components/PusatAccountForm.vue";
 import { isAxiosError } from "@/composables/useAxios";
 import { useNotification } from "@/composables/useNotification";
 import { getUsers, updateUserPassword } from "@/services/userManagementService";
@@ -176,6 +179,7 @@ import { computed, onMounted, ref } from "vue";
 
 const users = ref<ManagedUser[]>([]);
 const selectedUser = ref<ManagedUser | null>(null);
+const passwordPanel = ref<HTMLElement | null>(null);
 const searchTerm = ref("");
 const password = ref("");
 const confirmPassword = ref("");
@@ -229,6 +233,8 @@ function clearPasswordFields(): void {
 function selectUser(user: ManagedUser): void {
   selectedUser.value = user;
   clearPasswordFields();
+  // Di layar kecil form ada di bawah daftar user, jadi perlu digulirkan ke sana.
+  passwordPanel.value?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 async function loadUsers(): Promise<void> {
@@ -580,6 +586,30 @@ onMounted(() => {
 
   .panel-heading {
     flex-direction: column;
+  }
+
+  /* Tombol pindah ke bawah email supaya tidak perlu menggeser tabel */
+  .users-table {
+    min-width: 0;
+  }
+
+  .users-table thead {
+    display: none;
+  }
+
+  .users-table tr,
+  .users-table td {
+    display: block;
+    width: auto;
+  }
+
+  .users-table td:not(:last-child) {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .users-table td.action-column {
+    text-align: left;
   }
 }
 </style>

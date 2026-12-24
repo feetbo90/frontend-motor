@@ -1329,4 +1329,45 @@ onMounted(() => {
   min-width: 90px;
   text-align: right;
 }
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header-actions h2 {
+    font-size: 1.375rem;
+  }
+
+  .filter-info-section,
+  .entity-section {
+    padding: 16px;
+  }
+
+  .laporan-bulanan th,
+  .laporan-bulanan td {
+    padding: 8px;
+    font-size: 0.8125rem;
+  }
+
+  /* Hanya Uraian yang menempel dan dibuat sempit, supaya kolom angka tetap terlihat saat digeser */
+  .laporan-bulanan .col-no {
+    position: static;
+    width: 36px;
+    min-width: 36px;
+  }
+
+  .laporan-bulanan .col-uraian {
+    left: -1px; /* menutup celah 1px dari border-collapse */
+    width: 120px;
+    min-width: 120px;
+    max-width: 120px;
+    white-space: normal;
+  }
+}
 </style>
